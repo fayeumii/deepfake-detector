@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Set up environment (run once)",
+      "type": "shell",
+      "command": "./setup.sh",
+      "windows": { "command": ".\\setup.bat" },
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Add deep learning packages (optional, run once)",
+      "type": "shell",
+      "command": "./setup-dl.sh",
+      "windows": { "command": ".\\setup-dl.bat" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run app",
+      "type": "shell",
+      "command": "./run.sh",
+      "windows": { "command": ".\\run.bat" },
+      "problemMatcher": []
+    }
+  ]
+}

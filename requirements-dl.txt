@@ -1,0 +1,16 @@
+# Deep learning environment: everything in requirements.txt plus training and analysis tools.
+# GPU (NVIDIA): after setup, replace the CPU build with e.g.
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+# (pick the right CUDA version at https://pytorch.org/get-started/locally/)
+-r requirements.txt
+torch>=2.2
+torchvision>=0.17
+timm>=0.9
+onnx>=1.16
+scikit-learn>=1.4
+pandas>=2.1
+matplotlib>=3.8
+seaborn>=0.13
+tqdm>=4.66
+jupyterlab>=4.1
+ipykernel>=6.29

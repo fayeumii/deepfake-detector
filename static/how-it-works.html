@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeriFace - How it works</title>
+<meta name="description" content="How VeriFace turns a photo into a real or fake estimate, and how well the model performed in testing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="/"><span class="logo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="brand-text"><strong>VeriFace</strong><small>Deepfake detector</small></span></a>
+  <div class="bar-right">
+    <nav class="nav" aria-label="Main"><a href="/">Authenticity check</a><a href="/saved">Saved results</a></nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></button>
+  </div>
+</div></header>
+<main class="wrap prose">
+  <h1 class="title">How it works</h1>
+  <p>VeriFace runs your photo through five steps. Each step matches how the model was trained.</p>
+
+  <ol>
+    <li><strong>Find the face.</strong> A face detector crops a square around the largest face, with some margin. The model was trained on face crops, so this step matters. If no face is found, the whole image is used and you'll see a warning.</li>
+    <li><strong>Prepare the pixels.</strong> The crop is resized to 224 × 224 pixels and its colors are normalized the same way as the training images.</li>
+    <li><strong>Build a frequency map.</strong> A grayscale copy is converted with a 2D Fourier transform. The result shows how much detail sits at each spatial frequency. Image generators often leave faint grid or ring patterns here.</li>
+    <li><strong>Score the image.</strong> The color image and frequency map go into an EfficientNet-B0 network as four input channels. It outputs the probability that the face is fake. At 50% or above, the label is Fake.</li>
+    <li><strong>Name the likely source.</strong> For images judged fake, the app compares the image's features with a reference set of labelled images (its 15 nearest neighbours) and shows the closest source family. This is a hint about origin, not proof of which tool was used.</li>
+  </ol>
+
+  <h2>How well it performed</h2>
+  <p>These numbers come from the project's test set of 18,000 images, half real and half fake. Images from the same group (the same person, for two of the sources) were kept out of the training data.</p>
+  <table class="data">
+    <caption>Test results for the EfficientNet-B0 model</caption>
+    <thead><tr><th>Measure</th><th class="num">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Accuracy</td><td class="num">93.29%</td></tr>
+      <tr><td>Ranking quality (ROC-AUC)</td><td class="num">0.9769</td></tr>
+      <tr><td>Time per image on a 2-core CPU</td><td class="num">about 43 ms</td></tr>
+      <tr><td>Model size</td><td class="num">4.0 million parameters</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Which fakes it catches</h3>
+  <table class="data">
+    <caption>Share of fake test images detected, by how they were made</caption>
+    <thead><tr><th>Fake type</th><th class="num">Detected</th></tr></thead>
+    <tbody>
+      <tr><td>PGGAN, StarGAN, StyleGAN-CelebA</td><td class="num">100%</td></tr>
+      <tr><td>DFD face swap</td><td class="num">76.7%</td></tr>
+      <tr><td>StyleGAN variant</td><td class="num">72.3%</td></tr>
+      <tr><td>FaceApp edits</td><td class="num">59.9%</td></tr>
+    </tbody>
+  </table>
+  <p>When a generator was left out of training entirely, the model caught about 88% of its fakes on average. FaceApp was the hardest, at roughly 58%.</p>
+
+  <h3>Why EfficientNet-B0</h3>
+  <p>The team compared it with ResNet-50 and MobileNetV3-Large. ResNet-50 was no more accurate but about three times slower. MobileNetV3-Large was faster by only a few milliseconds and significantly less accurate. EfficientNet-B0 gave the best balance and runs without a GPU.</p>
+
+  
+
+  
+
+  <p class="disclaimer">VeriFace provides an automated assessment, not definitive proof. Consider the image source and surrounding context before drawing conclusions.<br><a href="/how-it-works">How it works</a> &nbsp;·&nbsp; <a href="/about">What it can't do</a></p>
+</main>
+</body>
+</html>
