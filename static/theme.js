@@ -1,4 +1,3 @@
-/* Light/dark theme: follows the system until the person picks one; the choice is remembered. */
 (() => {
   const KEY = "veriface.theme", root = document.documentElement;
   let stored = null;

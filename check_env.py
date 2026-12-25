@@ -1,10 +1,8 @@
-"""Verifies the web app environment: packages, model files and one real inference."""
 import importlib
 import sys
 from pathlib import Path
 
 ok = True
-
 
 def check(name, import_name=None):
     global ok
@@ -14,7 +12,6 @@ def check(name, import_name=None):
     except Exception as e:  # noqa: BLE001
         ok = False
         print(f"  FAIL {name}: {e}")
-
 
 print(f"Python {sys.version.split()[0]}")
 for pkg, mod in [("fastapi", None), ("uvicorn", None), ("python-multipart", "multipart"),

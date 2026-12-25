@@ -1,9 +1,3 @@
-"""k-NN source attribution (report, Section 6): for images judged fake, find the most likely
-manipulation source by comparing the model's 1280-d CNN embedding with a labelled reference bank.
-
-The bank is built once from your dataset with build_knn_bank.py and saved to models/knn_bank.npz.
-If the file is missing the app still works; it just doesn't show the 'most similar source' card.
-"""
 from __future__ import annotations
 
 import json
@@ -13,10 +7,8 @@ import numpy as np
 
 K = 15  # report: "k-NN attribution accuracy (k = 15)"
 
-
 def _pretty(label: str) -> str:
     return label.replace("_", " ").replace("-", " ").strip()
-
 
 class SourceBank:
     def __init__(self, feats: np.ndarray, labels: np.ndarray, is_fake: np.ndarray, names: dict[str, str]):

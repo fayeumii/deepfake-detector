@@ -1,4 +1,3 @@
-"""FastAPI backend for the deepfake detector (EfficientNet-B0, 4-channel RGB+DFT, ONNX)."""
 from __future__ import annotations
 
 import base64
@@ -19,30 +18,26 @@ from preprocess import build_input
 
 BASE = Path(__file__).parent
 MODEL_PATH = BASE / "models" / "backbone_efficientnet_b0.onnx"
-THRESHOLD = 0.5          # report: image is Fake when p >= 0.5
+THRESHOLD = 0.5
 MAX_BYTES = 10 * 1024 * 1024
 MAX_SIDE = 4096
-FACE_MARGIN = 0.30       # extra context around the detected face box
+FACE_MARGIN = 0.30
 
 # Privacy: log latency and predictions only, never the uploaded images (report, Section 6).
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 log = logging.getLogger("deepfake")
 
 session = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
-# Cascade file is bundled because OpenCV 5 no longer ships it.
 face_cascade = cv2.CascadeClassifier(str(BASE / "models" / "haarcascade_frontalface_default.xml"))
 if face_cascade.empty():
     raise RuntimeError("Could not load models/haarcascade_frontalface_default.xml")
 
-# Optional reference bank for "most similar source" (built with build_knn_bank.py).
 bank = SourceBank.load(BASE / "models" / "knn_bank.npz", BASE / "models" / "source_names.json")
 log.info("k-NN source bank: %s", f"{len(bank.labels)} fake embeddings" if bank else "not installed")
 
 app = FastAPI(title="VeriFace")
 
-
 def find_face(bgr: np.ndarray):
-    """Largest frontal face as (x, y, w, h) in original pixels, or None."""
     h, w = bgr.shape[:2]
     scale = 640 / max(h, w) if max(h, w) > 640 else 1.0
     small = cv2.resize(bgr, None, fx=scale, fy=scale) if scale < 1 else bgr
@@ -54,9 +49,7 @@ def find_face(bgr: np.ndarray):
     x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])
     return tuple(int(v / scale) for v in (x, y, fw, fh))
 
-
 def square_crop(bgr: np.ndarray, box, margin: float):
-    """Square crop around the box with margin, clipped to the image. Returns crop and its box."""
     h, w = bgr.shape[:2]
     x, y, fw, fh = box
     cx, cy = x + fw / 2, y + fh / 2
@@ -65,16 +58,13 @@ def square_crop(bgr: np.ndarray, box, margin: float):
     x1, y1 = int(min(w, cx + side / 2)), int(min(h, cy + side / 2))
     return bgr[y0:y1, x0:x1], (x0, y0, x1 - x0, y1 - y0)
 
-
 def png_b64(arr: np.ndarray) -> str:
     ok, buf = cv2.imencode(".png", arr)
     return "data:image/png;base64," + base64.b64encode(buf).decode()
 
-
 @app.get("/health")
 def health():
     return {"status": "ok", "model": MODEL_PATH.name}
-
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
@@ -126,28 +116,22 @@ async def predict(file: UploadFile = File(...)):
         "total_ms": round(total_ms, 1),
     }
 
-
 PAGES = {"/": "index.html", "/saved": "saved.html", "/how-it-works": "how-it-works.html", "/about": "about.html"}
-
 
 def _page(name: str):
     def handler():
         return FileResponse(BASE / "static" / name)
     return handler
 
-
 for route, filename in PAGES.items():
     app.add_api_route(route, _page(filename), methods=["GET"], include_in_schema=False)
-
 
 @app.get("/detect", include_in_schema=False)
 def old_detect_url():
     return RedirectResponse("/")
 
-
 @app.get("/samples")
 def samples():
-    """Sample images listed in static/samples/samples.json (empty list if none were added)."""
     folder = BASE / "static" / "samples"
     manifest = folder / "samples.json"
     if not manifest.exists():
@@ -163,6 +147,5 @@ def samples():
             out.append({"title": it.get("title", name), "subtitle": it.get("subtitle", ""),
                         "url": f"/static/samples/{name}"})
     return out
-
 
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")

@@ -1,4 +1,3 @@
-/* Saved results live only in this browser tab (sessionStorage). The server never stores anything. */
 const Store = (() => {
   const KEY = "veriface.saved";
   const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; } };

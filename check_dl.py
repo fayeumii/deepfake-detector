@@ -1,4 +1,3 @@
-"""Verifies the deep learning environment: PyTorch, GPU, timm, and a 4-channel EfficientNet-B0."""
 import sys
 
 import torch

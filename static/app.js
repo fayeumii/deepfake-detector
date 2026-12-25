@@ -16,11 +16,9 @@
   let result = null;
   let objectUrl = null;
 
-  /* ---------- choosing an image ---------- */
   input.addEventListener("change", () => { if (input.files[0]) pick(input.files[0], input.files[0].name); input.value = ""; });
   $("again").addEventListener("click", () => input.click());
 
-  // Drag and drop anywhere on the left column; stop the browser from opening dropped files itself.
   ["dragenter", "dragover"].forEach((t) => left.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((t) => left.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
   left.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) pick(f, f.name); });
@@ -42,7 +40,6 @@
     setSpeed(null);
   }
 
-  /* ---------- report states ---------- */
   function showEmpty(title = "Your report will appear here", text = "Upload an image or choose a sample to begin.") {
     report.innerHTML = `<div class="empty"><div class="ic">${ICON.sparkles}</div><strong></strong><span></span></div>`;
     report.querySelector("strong").textContent = title; report.querySelector("span").textContent = text;
@@ -54,7 +51,6 @@
   }
   function setSpeed(ms) { $("speed").textContent = ms == null ? "~43 ms" : Math.round(ms) + " ms"; }
 
-  /* ---------- detection ---------- */
   runBtn.addEventListener("click", async () => {
     if (!current) return;
     runBtn.disabled = true; runBtn.querySelector(".ico").innerHTML = '<span class="spin"></span>'; runLabel.textContent = "Analyzing…";
@@ -112,7 +108,6 @@
     $("save").addEventListener("click", save);
     setSpeed(j.inference_ms);
 
-    // face overlay on the photo
     const [W, H] = j.image_size;
     $("face-tag").hidden = false;
     $("face-text").textContent = j.face_found ? "1 face detected" : "No face detected";
@@ -126,7 +121,6 @@
     } else b.hidden = true;
   }
 
-  /* ---------- save result (this browser tab only) ---------- */
   function save() {
     if (!result) return;
     const img = new Image();
@@ -148,7 +142,6 @@
     img.src = result.crop_png;
   }
 
-  /* ---------- optional sample images (static/samples/samples.json) ---------- */
   fetch("/samples").then((r) => (r.ok ? r.json() : [])).then((items) => {
     if (!items.length) return;
     const wrap = $("samples");
